@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('pagos', 'Pagos', 'Consulta los cobros y los encargos pendientes de pago.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <nav class="tabs" aria-label="Vistas de pagos">
+        <a class="button" th:href="@{/pagos}" th:classappend="${!pendientes ? 'selected' : ''}"
+           th:attr="aria-current=${!pendientes ? 'page' : null}">Cobros de hoy</a>
+        <a class="button" th:href="@{/pagos(vista='sin-pago')}" th:classappend="${pendientes ? 'selected' : ''}"
+           th:attr="aria-current=${pendientes ? 'page' : null}">Servicios sin pago</a>
+    </nav>
+    <section class="panel">
+        <p class="empty" th:if="${#lists.isEmpty(filas)}"
+           th:text="${pendientes ? 'No hay servicios sin pago.' : 'No hay cobros registrados hoy.'}"></p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(filas)}">
+            <table th:unless="${pendientes}" aria-label="Cobros de hoy">
+                <thead><tr><th>Pago</th><th>Servicio</th><th>Método</th><th>Importe</th><th>Hora</th></tr></thead>
+                <tbody><tr th:each="p : ${filas}">
+                    <td th:text="${formato.pago(p.id_pago)}"></td>
+                    <td><a class="text-link" th:href="@{/servicios/{id}(id=${p.id_servicio})}" th:text="${formato.servicio(p.id_servicio)}"></a></td>
+                    <td th:text="${p.metodo_pago}"></td><td th:text="${formato.dinero(p.monto)}"></td>
+                    <td th:text="${formato.hora(p.fecha_pago)}"></td>
+                </tr></tbody>
+            </table>
+            <table th:if="${pendientes}" aria-label="Servicios sin pago">
+                <thead><tr><th>Servicio</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th>Importe</th><th>Cobro</th></tr></thead>
+                <tbody><tr th:each="s : ${filas}">
+                    <td><a class="text-link" th:href="@{/servicios/{id}(id=${s.id_servicio})}" th:text="${formato.servicio(s.id_servicio)}"></a></td>
+                    <td th:text="${#strings.isEmpty(s.cliente) ? '—' : s.cliente}"></td>
+                    <td th:text="${s.tipo}"></td><td th:text="${s.estado}"></td><td th:text="${formato.dinero(s.total)}"></td>
+                    <td>
+                        <a class="text-link" th:if="${s.tipo == 'Por encargo' and s.total > 0}"
+                           th:href="@{/servicios/{id}(id=${s.id_servicio})} + '#cobro'">Cobrar</a>
+                        <span th:if="${s.tipo == 'Autoservicio'}">Solo al registrar</span>
+                        <span th:if="${s.tipo == 'Por encargo' and s.total <= 0}">Sin cargos</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

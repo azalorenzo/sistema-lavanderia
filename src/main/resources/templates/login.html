@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · Lavandería</title>
+    <link rel="icon" th:href="@{/marca.svg}">
+    <link rel="stylesheet" th:href="@{/css/lavanderia.css}">
+</head>
+<body class="login-page">
+<main class="panel login-card" aria-labelledby="login-title">
+    <div class="brand"><img th:src="@{/marca.svg}" width="36" height="36" alt=""> Lavandería</div>
+    <h1 id="login-title">Iniciar sesión</h1>
+    <p class="notice error" role="alert" th:if="${param.error}">El usuario o la contraseña son incorrectos.</p>
+    <p class="notice" role="status" th:if="${param.logout}">Sesión cerrada.</p>
+    <form method="post" th:action="@{/login}">
+        <label>Usuario<input type="text" name="username" autocomplete="username" maxlength="25" required autofocus></label>
+        <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

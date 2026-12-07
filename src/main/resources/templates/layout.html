@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org" th:fragment="panel(ruta, titulo, descripcion, contenido)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titulo} · Lavandería|">Lavandería</title>
+    <link rel="icon" th:href="@{/marca.svg}">
+    <link rel="stylesheet" th:href="@{/css/lavanderia.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="app-frame">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/resumen}"><img th:src="@{/marca.svg}" width="36" height="36" alt=""> Lavandería</a>
+        <nav class="main-nav" aria-label="Secciones">
+            <a th:href="@{/resumen}" th:attr="aria-current=${ruta == 'resumen' ? 'page' : null}">Resumen</a>
+            <a th:href="@{/servicios}" th:attr="aria-current=${ruta == 'servicios' ? 'page' : null}">Servicios</a>
+            <a th:href="@{/pagos}" th:attr="aria-current=${ruta == 'pagos' ? 'page' : null}">Pagos</a>
+            <a th:href="@{/maquinas}" th:attr="aria-current=${ruta == 'maquinas' ? 'page' : null}">Máquinas</a>
+            <a th:href="@{/clientes}" th:attr="aria-current=${ruta == 'clientes' ? 'page' : null}">Clientes</a>
+            <a th:href="@{/empleados}" th:attr="aria-current=${ruta == 'empleados' ? 'page' : null}">Empleados</a>
+        </nav>
+    </aside>
+    <div class="workspace">
+        <nav class="navbar" aria-label="Cuenta" th:if="${cuenta != null}">
+            <div class="navbar-inner">
+                <details class="account">
+                    <summary class="account-toggle">
+                        <span class="account-name">
+                            <strong th:text="${cuenta.nombre}"></strong>
+                            <span class="account-meta"><span th:text="${cuenta.username}"></span><span class="account-role" th:text="${cuenta.rol}"></span></span>
+                        </span>
+                        <span class="account-chevron" aria-hidden="true"></span>
+                    </summary>
+                    <form class="account-menu" method="post" th:action="@{/logout}">
+                        <button class="button" type="submit">Cerrar sesión</button>
+                    </form>
+                </details>
+            </div>
+        </nav>
+        <main id="contenido" class="content">
+            <header class="page-heading">
+                <h1 th:text="${titulo}">Lavandería</h1>
+                <p th:if="${descripcion != null}" th:text="${descripcion}"></p>
+            </header>
+            <p class="notice" role="status" th:if="${mensaje != null}" th:text="${mensaje}"></p>
+            <p class="notice error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+            <th:block th:replace="${contenido}"></th:block>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('empleados', 'Nuevo empleado', null, ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <form class="panel form-panel" method="post" th:action="@{/empleados}" th:object="${formulario}">
+        <div class="fields">
+            <label>Nombre<input type="text" required maxlength="30" th:field="*{nombre}"></label>
+            <label>Apellidos<input type="text" required maxlength="40" th:field="*{apellidos}"></label>
+            <label class="wide">Teléfono<input type="tel" maxlength="15" th:field="*{telefono}"></label>
+            <label>Usuario<input type="text" required maxlength="25" autocomplete="off" th:field="*{usuario}"></label>
+            <label>Rol<select required th:field="*{rol}">
+                <option value="">Selecciona un rol</option>
+                <option th:each="r : ${roles}" th:value="${r.id_rol}" th:text="${r.nombre}"></option>
+            </select></label>
+            <label class="wide">Contraseña<input type="password" name="contrasena" required autocomplete="new-password"></label>
+        </div>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Crear empleado y cuenta</button>
+            <a class="button" th:href="@{/empleados}">Cancelar</a>
+        </div>
+    </form>
+</th:block>
+</body>
+</html>

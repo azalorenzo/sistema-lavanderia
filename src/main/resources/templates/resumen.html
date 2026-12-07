@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('resumen', 'Resumen', 'Operación de la lavandería.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <div class="metrics">
+        <div class="metric"><span>Servicios abiertos</span><strong th:text="${servicios_abiertos}"></strong></div>
+        <div class="metric"><span>Máquinas disponibles</span><strong th:text="${maquinas_disponibles}"></strong></div>
+        <div class="metric"><span>Cobrado hoy</span><strong th:text="${formato.dinero(cobrado_hoy)}"></strong></div>
+    </div>
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Últimos servicios</h2>
+            <a class="button primary" th:href="@{/servicios/nuevo}">Nuevo servicio</a>
+        </div>
+        <div th:replace="~{servicios :: tabla(${servicios}, 'No hay servicios registrados.')}"></div>
+    </section>
+</th:block>
+</body>
+</html>

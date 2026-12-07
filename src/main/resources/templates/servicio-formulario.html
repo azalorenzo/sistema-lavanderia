@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('servicios', 'Nuevo servicio', null, ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <nav class="tabs" aria-label="Tipo de servicio">
+        <a class="button" th:href="@{/servicios/nuevo(tipo='encargo',clienteNuevo=${formulario.clienteNuevo})}" th:classappend="${!autoservicio ? 'selected' : ''}"
+           th:attr="aria-current=${!autoservicio ? 'page' : null}">Por encargo</a>
+        <a class="button" th:href="@{/servicios/nuevo(tipo='autoservicio',clienteNuevo=${formulario.clienteNuevo})}" th:classappend="${autoservicio ? 'selected' : ''}"
+           th:attr="aria-current=${autoservicio ? 'page' : null}">Autoservicio</a>
+    </nav>
+    <form class="panel form-panel" method="post" th:action="@{/servicios}" th:object="${formulario}">
+        <input type="hidden" name="tipo" th:value="${formulario.tipo}">
+        <p class="hint" th:text="${autoservicio ? 'Se cobra la tarifa del ciclo al registrar el autoservicio.' : 'Registra el encargo. El cobro se hace después desde el detalle del servicio.'}"></p>
+        <input type="hidden" name="clienteNuevo" th:value="${formulario.clienteNuevo}">
+        <nav class="tabs" aria-label="Cliente del servicio">
+            <a class="button" th:href="@{/servicios/nuevo(tipo=${formulario.tipo})}"
+               th:classappend="${formulario.clienteNuevo != true ? 'selected' : ''}"
+               th:attr="aria-current=${formulario.clienteNuevo != true ? 'page' : null}">Elegir cliente</a>
+            <a class="button" th:href="@{/servicios/nuevo(tipo=${formulario.tipo},clienteNuevo=true)}"
+               th:classappend="${formulario.clienteNuevo == true ? 'selected' : ''}"
+               th:attr="aria-current=${formulario.clienteNuevo == true ? 'page' : null}">Registrar cliente nuevo</a>
+        </nav>
+        <div class="fields">
+            <label th:unless="${formulario.clienteNuevo}">Cliente<select required th:field="*{cliente}">
+                <option value="">Selecciona un cliente</option>
+                <option th:each="c : ${clientes}" th:value="${c.id_cliente}" th:text="|${c.nombre} ${c.apellidos}|"></option>
+            </select></label>
+            <th:block th:if="${formulario.clienteNuevo}">
+                <label>Nombre del cliente<input required maxlength="30" th:field="*{nombreCliente}"></label>
+                <label>Apellidos<input required maxlength="40" th:field="*{apellidosCliente}"></label>
+                <label>Teléfono<input type="tel" maxlength="15" th:field="*{telefonoCliente}"></label>
+                <label>Correo<input type="email" maxlength="60" th:field="*{correoCliente}"></label>
+            </th:block>
+            <th:block th:if="${autoservicio}">
+                <label>Máquina disponible<select required th:field="*{maquina}">
+                    <option value="">Selecciona una máquina</option>
+                    <option th:each="m : ${maquinas}" th:value="${m.id_maquina}"
+                            th:text="|Máquina ${m.id_maquina} · ${m.capacidad_kg} kg · ${formato.dinero(m.tarifa_ciclo)}|"></option>
+                </select></label>
+                <label>Método de pago<select required th:field="*{metodo}">
+                    <option value="">Selecciona un método</option>
+                    <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"></option>
+                </select></label>
+                <p class="hint wide" th:if="${#lists.isEmpty(maquinas)}">No hay máquinas disponibles.</p>
+            </th:block>
+            <th:block th:unless="${autoservicio}">
+                <label>Producto o prenda<select required th:field="*{producto}">
+                    <option value="">Selecciona un producto</option>
+                    <option th:each="p : ${productos}" th:value="${p.id_producto}"
+                            th:text="|${p.tipo_producto} · ${formato.dinero(p.precio_base)} por ${p.unidad_cobro}|"></option>
+                </select></label>
+                <label>Cantidad<input type="number" required min="0.01" max="999999.99" step="0.01" th:field="*{cantidad}"></label>
+            </th:block>
+            <label class="wide">Observaciones<textarea rows="3" maxlength="250" th:field="*{observaciones}"></textarea></label>
+        </div>
+        <div class="form-actions">
+            <button class="button primary" type="submit"
+                    th:text="${autoservicio ? 'Registrar y cobrar' : 'Registrar encargo'}"></button>
+            <a class="button" th:href="@{/servicios}">Cancelar</a>
+        </div>
+    </form>
+</th:block>
+</body>
+</html>

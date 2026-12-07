@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('empleados', 'Empleados', 'Consulta el personal y las cuentas de la lavandería.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <section class="panel">
+        <div class="panel-heading" th:if="${cuenta != null and cuenta.rol == 'gerente'}">
+            <a class="button primary" th:href="@{/empleados/nuevo}">Nuevo empleado</a>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(empleados)}">No hay empleados registrados.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(empleados)}">
+            <table aria-label="Empleados">
+                <thead><tr><th>Clave</th><th>Nombre</th><th>Teléfono</th><th>Usuario</th><th>Rol</th></tr></thead>
+                <tbody><tr th:each="e : ${empleados}">
+                    <td th:text="${e.id_empleado}"></td><td th:text="|${e.nombre} ${e.apellidos}|"></td>
+                    <td th:text="${e.telefono ?: '—'}"></td>
+                    <td th:text="${e.nombre_usuario ?: '—'}"></td><td th:text="${e.rol ?: '—'}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

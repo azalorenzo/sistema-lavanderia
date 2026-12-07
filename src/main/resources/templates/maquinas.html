@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('maquinas', 'Máquinas', 'Consulta la disponibilidad y tarifa de cada ciclo.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <section class="panel">
+        <p class="empty" th:if="${#lists.isEmpty(maquinas)}">No hay máquinas registradas.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(maquinas)}">
+            <table aria-label="Máquinas">
+                <thead><tr><th>Máquina</th><th>Capacidad</th><th>Tarifa</th><th>Estado</th><th>Programas</th></tr></thead>
+                <tbody><tr th:each="m : ${maquinas}">
+                    <td th:text="|Máquina ${m.id_maquina}|"></td><td th:text="|${m.capacidad_kg} kg|"></td>
+                    <td th:text="${formato.dinero(m.tarifa_ciclo)}"></td>
+                    <td><span class="status" th:text="${m.estado_operativo}"></span></td>
+                    <td th:text="${m.programas ?: '—'}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('clientes', 'Clientes', 'Directorio de clientes y datos de contacto.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <nav class="tabs" aria-label="Filtro de clientes">
+        <a class="button" th:href="@{/clientes}" th:classappend="${!ambos ? 'selected' : ''}"
+           th:attr="aria-current=${!ambos ? 'page' : null}">Todos</a>
+        <a class="button" th:href="@{/clientes(filtro='ambos')}" th:classappend="${ambos ? 'selected' : ''}"
+           th:attr="aria-current=${ambos ? 'page' : null}">Usaron ambos tipos de servicio</a>
+    </nav>
+    <section class="panel">
+        <p class="empty" th:if="${#lists.isEmpty(clientes)}">No hay clientes para este filtro.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(clientes)}">
+            <table aria-label="Directorio de clientes">
+                <thead><tr><th>Clave</th><th>Nombre</th><th>Teléfono</th><th>Correo</th></tr></thead>
+                <tbody><tr th:each="c : ${clientes}">
+                    <td th:text="${c.id_cliente}"></td><td th:text="|${c.nombre} ${c.apellidos}|"></td>
+                    <td th:text="${c.telefono ?: '—'}"></td><td th:text="${c.correo ?: '—'}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

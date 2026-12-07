@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>No se pudo completar la solicitud · Lavandería</title>
+    <link rel="icon" th:href="@{/marca.svg}">
+    <link rel="stylesheet" th:href="@{/css/lavanderia.css}">
+</head>
+<body class="login-page">
+<main class="panel login-card" aria-labelledby="error-title">
+    <h1 id="error-title">No se pudo completar la solicitud</h1>
+    <div class="notice error" role="alert" th:switch="${status}">
+        <span th:case="400">Revisa los datos e inténtalo de nuevo.</span>
+        <span th:case="403">Tu cuenta no tiene permiso para realizar esta acción.</span>
+        <span th:case="404">La página o el registro que buscas ya no está disponible.</span>
+        <span th:case="*">Ocurrió un problema al procesar la solicitud. Revisa el registro antes de repetir la operación.</span>
+    </div>
+    <a class="button" th:href="@{/resumen}">Volver al resumen</a>
+</main>
+</body>
+</html>

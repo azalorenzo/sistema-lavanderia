@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('servicios', ${formato.servicio(servicio.id_servicio)}, ${servicio.tipo}, ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <div class="tabs"><a class="text-link" th:href="@{/servicios}">Volver a Servicios</a></div>
+    <div class="detail-grid">
+        <section class="panel form-panel">
+            <h2>Detalle del servicio</h2>
+            <dl class="detail-list">
+                <div><dt>Cliente</dt><dd th:text="${#strings.isEmpty(servicio.cliente) ? '—' : servicio.cliente}"></dd></div>
+                <div><dt>Empleado</dt><dd th:text="${#strings.isEmpty(servicio.empleado) ? '—' : servicio.empleado}"></dd></div>
+                <div><dt>Estado</dt><dd><span class="status" th:text="${servicio.estado}"></span></dd></div>
+                <div><dt>Entrega</dt><dd th:text="${formato.fecha(servicio.fecha_entrega)}"></dd></div>
+                <div><dt>Observaciones</dt><dd th:text="${#strings.isEmpty(servicio.observaciones) ? '—' : servicio.observaciones}"></dd></div>
+            </dl>
+            <p class="hint" th:if="${faltaPagoParaEntregar}">El servicio necesita un pago registrado antes de entregarse.</p>
+            <form th:if="${accion != null}" method="post" th:action="@{/servicios/{id}/estado(id=${servicio.id_servicio})}">
+                <input type="hidden" name="estado" th:value="${servicio.estado}">
+                <button class="button" type="submit" th:text="${accion}"></button>
+            </form>
+            <details class="delete-service" th:if="${eliminable}">
+                <summary>Eliminar servicio</summary>
+                <form method="post" th:action="@{/api/servicios/{id}/eliminar(id=${servicio.id_servicio})}">
+                    <p>Se borrará este servicio y su detalle. Esta acción es definitiva.</p>
+                    <button class="button danger" type="submit">Confirmar eliminación</button>
+                </form>
+            </details>
+        </section>
+        <section class="panel form-panel" id="cobro">
+            <h2>Cobro</h2>
+            <dl class="detail-list">
+                <div><dt>Importe total</dt><dd><strong th:text="${formato.dinero(servicio.total)}"></strong></dd></div>
+                <div><dt>Pago</dt><dd th:text="${servicio.pagado ? 'Pagado' : (servicio.estado == 'Cancelado' ? 'Cancelado' : 'Sin pago')}"></dd></div>
+                <div th:if="${puedeCobrar}"><dt>Por cobrar</dt><dd th:text="${formato.dinero(servicio.saldo)}"></dd></div>
+            </dl>
+            <p class="hint" th:if="${autoservicio and !servicio.pagado}">El autoservicio se cobra al registrarlo.</p>
+            <form th:if="${puedeCobrar}" method="post" th:action="@{/servicios/{id}/pago(id=${servicio.id_servicio})}">
+                <label>Método de pago<select name="metodo" required>
+                    <option value="">Selecciona un método</option>
+                    <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"></option>
+                </select></label>
+                <div class="form-actions"><button class="button primary" type="submit">Registrar pago completo</button></div>
+            </form>
+            <form th:if="${servicio.pagado and servicio.estado != 'Entregado'}" method="post" th:action="@{/api/servicios/{id}/pago/metodo(id=${servicio.id_servicio})}">
+                <label>Método de pago<select name="metodo" required>
+                    <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"
+                            th:selected="${m == servicio.metodo_pago}"></option>
+                </select></label>
+                <div class="form-actions"><button class="button" type="submit">Corregir método</button></div>
+            </form>
+        </section>
+    </div>
+    <section class="panel" th:unless="${#lists.isEmpty(partidas)}">
+        <div class="panel-heading"><h2 th:text="${autoservicio ? 'Ciclos de máquina' : 'Prendas o productos'}"></h2></div>
+        <div class="table-wrap">
+            <table th:if="${autoservicio}">
+                <thead><tr><th>Máquina</th><th>Inicio</th><th>Fin</th><th>Tarifa</th></tr></thead>
+                <tbody><tr th:each="p : ${partidas}">
+                    <td th:text="|Máquina ${p.id_maquina}|"></td>
+                    <td th:text="${formato.fecha(p.inicio)}"></td><td th:text="${formato.fecha(p.fin)}"></td>
+                    <td th:text="${formato.dinero(p.tarifa_aplicada)}"></td>
+                </tr></tbody>
+            </table>
+            <table th:unless="${autoservicio}">
+                <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th></tr></thead>
+                <tbody><tr th:each="p : ${partidas}">
+                    <td th:text="${p.tipo_producto}"></td><td th:text="|${p.cantidad} ${p.unidad_cobro}|"></td>
+                    <td th:text="${formato.dinero(p.precio_aplicado)}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

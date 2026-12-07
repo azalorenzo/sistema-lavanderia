@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-MX" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: panel('servicios', 'Servicios', 'Registra y da seguimiento a los lavados.', ~{::contenido})}">
+<body>
+<th:block th:fragment="contenido">
+    <nav class="tabs" aria-label="Vistas de servicios">
+        <a class="button" th:href="@{/servicios}" th:classappend="${listosPagados != true ? 'selected' : ''}"
+           th:attr="aria-current=${listosPagados != true ? 'page' : null}">Todos los servicios</a>
+        <a class="button" th:href="@{/servicios/listos-pagados}" th:classappend="${listosPagados == true ? 'selected' : ''}"
+           th:attr="aria-current=${listosPagados == true ? 'page' : null}">Encargos listos y pagados</a>
+    </nav>
+    <section class="panel">
+        <div class="panel-heading">
+            <form class="filters" role="search" method="get" th:action="@{/servicios}" th:if="${listosPagados != true}">
+                <label>Folio o cliente<input type="search" name="query" th:value="${query}"></label>
+                <label>Estado<select name="estado">
+                    <option value="">Todos</option>
+                    <option th:each="opcion : ${estados}" th:value="${opcion}" th:text="${opcion}"
+                            th:selected="${opcion == estado}"></option>
+                </select></label>
+                <button class="button" type="submit">Filtrar</button>
+                <a class="text-link" th:if="${!query.isBlank() or !estado.isBlank()}" th:href="@{/servicios}">Limpiar</a>
+            </form>
+            <a class="button primary" th:href="@{/servicios/nuevo}">Nuevo servicio</a>
+        </div>
+        <div th:replace="~{servicios :: tabla(${servicios}, ${listosPagados == true ? 'No hay encargos listos y pagados.' : 'No hay servicios para esta búsqueda.'})}"></div>
+    </section>
+</th:block>
+
+<div th:fragment="tabla(filas, vacio)">
+    <p th:if="${#lists.isEmpty(filas)}" class="empty" th:text="${vacio}"></p>
+    <div th:unless="${#lists.isEmpty(filas)}" class="table-wrap">
+        <table aria-label="Servicios">
+            <thead><tr><th>Folio</th><th>Cliente</th><th>Tipo</th><th>Estado</th><th>Importe</th><th>Cobro</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${filas}">
+                <td><a class="text-link" th:href="@{/servicios/{id}(id=${s.id_servicio})}"
+                       th:text="${formato.servicio(s.id_servicio)}"></a></td>
+                <td th:text="${#strings.isEmpty(s.cliente) ? '—' : s.cliente}"></td>
+                <td th:text="${s.tipo}"></td>
+                <td><span class="status" th:text="${s.estado}"></span></td>
+                <td th:text="${formato.dinero(s.total)}"></td>
+                <td th:text="${s.pagado ? 'Pagado' : (s.estado == 'Cancelado' ? '—' : 'Sin pago')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
